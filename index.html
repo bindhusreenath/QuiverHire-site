@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuiverHire — AI infrastructure for US staffing agencies</title>
+<meta name="description" content="QuiverHire builds complete AI operating systems for staffing agencies: every applicant contacted in under five minutes, every disposition made by a named human.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ───────────────────────── tokens ───────────────────────── */
+:root{
+  --ink:#101A16;          /* deep yew-black — all primary text */
+  --slate:#4A5A53;        /* secondary text */
+  --paper:#F1F0EA;        /* page ground */
+  --paper-2:#E7E6DE;      /* recessed panels */
+  --yew:#1F4D3D;          /* structural green — bow wood */
+  --brass:#B08423;        /* single accent — nock, rule, marker */
+  --line:#CFCEC4;
+
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Newsreader',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+
+  --gut:clamp(20px,5vw,64px);
+  --maxw:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:clamp(16.5px,1.05vw,18.5px);line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gut)}
+section{padding-block:clamp(64px,8vw,116px)}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.022em;line-height:1.03}
+h1{font-size:clamp(2.5rem,6.4vw,4.55rem)}
+h2{font-size:clamp(2rem,4.1vw,3.05rem);line-height:1.06}
+h3{font-size:1.16rem;font-weight:600;letter-spacing:-.012em;line-height:1.25}
+p{max-width:64ch}
+a{color:inherit}
+
+/* eyebrow: the structural device. mono + brass rule = "logged entry" */
+.eyebrow{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.19em;text-transform:uppercase;
+  color:var(--yew);display:flex;align-items:center;gap:12px;margin-bottom:22px;
+}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--brass);flex:none}
+
+/* ───────────────────────── nav ───────────────────────── */
+.nav{
+  position:sticky;top:0;z-index:60;background:rgba(241,240,234,.9);
+  backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:15px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.16rem;letter-spacing:-.03em;display:flex;align-items:center;gap:9px}
+.brand svg{display:block}
+.nav-links{display:flex;gap:26px;font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+.nav-links a{text-decoration:none}
+.nav-links a:hover{color:var(--yew)}
+
+/* ───────────────────────── buttons ───────────────────────── */
+.btn{
+  font-family:var(--display);font-weight:600;font-size:1rem;letter-spacing:-.008em;
+  background:var(--yew);color:#F6F7F3;border:1px solid var(--yew);
+  padding:15px 28px;border-radius:2px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:11px;text-decoration:none;
+  transition:background .18s ease,transform .18s ease;
+}
+.btn:hover{background:#153729;transform:translateY(-1px)}
+.btn .nock{width:9px;height:9px;background:var(--brass);flex:none;
+  clip-path:polygon(0 0,100% 50%,0 100%,26% 50%)}
+.btn-sm{padding:11px 19px;font-size:.9rem}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2.5px solid var(--brass);outline-offset:3px}
+
+/* ───────────────────────── hero ───────────────────────── */
+.hero{padding-top:clamp(48px,6vw,84px);padding-bottom:clamp(40px,5vw,64px)}
+.hero h1{max-width:15ch}
+.hero h1 em{font-family:var(--body);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.hero-lead{font-size:clamp(1.08rem,1.5vw,1.28rem);color:var(--slate);margin-top:26px;max-width:56ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:34px}
+.hero-note{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--slate)}
+
+/* SIGNATURE: the flight strip — two lanes, one arrow lands, one crawls */
+.strip{margin-top:clamp(44px,6vw,72px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:26px}
+.strip-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--slate);margin-bottom:20px}
+.lane{position:relative;height:46px;display:flex;align-items:center;gap:14px}
+.lane + .lane{margin-top:8px}
+.lane-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;color:var(--slate);width:104px;flex:none;text-transform:uppercase}
+.track{position:relative;flex:1;height:2px;background:var(--paper-2);min-width:0}
+.track::after{content:"";position:absolute;right:0;top:-7px;width:1px;height:16px;background:var(--line)}
+.arrow{position:absolute;top:50%;left:0;transform:translate(0,-50%);display:flex;align-items:center}
+.arrow .shaft{height:2px;width:34px;background:var(--yew)}
+.arrow .head{width:0;height:0;border-left:9px solid var(--yew);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.arrow.slow .shaft{background:var(--line)}
+.arrow.slow .head{border-left-color:var(--line)}
+.lane-time{font-family:var(--mono);font-size:.86rem;font-weight:500;width:98px;flex:none;text-align:right}
+.lane-time.fast{color:var(--yew)}
+.lane-time.slow{color:var(--slate);text-decoration:line-through;text-decoration-color:var(--line)}
+@keyframes fly{from{left:0}to{left:calc(100% - 43px)}}
+@keyframes crawl{from{left:0}to{left:26%}}
+.animate .arrow.fast{animation:fly 1.15s cubic-bezier(.16,.9,.3,1) .35s both}
+.animate .arrow.slow{animation:crawl 3.4s linear .35s both}
+@media (prefers-reduced-motion:reduce){
+  .animate .arrow.fast{animation:none;left:calc(100% - 43px)}
+  .animate .arrow.slow{animation:none;left:26%}
+}
+
+/* ───────────────────────── problem ───────────────────────── */
+.dark{background:var(--ink);color:#DDE2DD}
+.dark h2{color:#F4F6F2}
+.dark .eyebrow{color:#8FA79B}
+.dark p{color:#B9C4BC}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4.5vw,68px);align-items:start}
+.cost-list{list-style:none;margin-top:6px}
+.cost-list li{border-top:1px solid #2A3A33;padding:19px 0;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:baseline}
+.cost-list li:last-child{border-bottom:1px solid #2A3A33}
+.cost-n{font-family:var(--mono);font-size:.72rem;color:var(--brass);letter-spacing:.1em}
+.cost-list strong{font-family:var(--display);font-weight:600;font-size:1.02rem;display:block;color:#F4F6F2;margin-bottom:4px}
+.cost-list span.d{font-size:.95rem;color:#A6B3AB;display:block;max-width:46ch}
+.pull{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,2.4vw,1.85rem);line-height:1.25;
+  letter-spacing:-.02em;color:#F4F6F2;border-left:2px solid var(--brass);padding-left:22px;margin-top:34px;max-width:34ch}
+
+/* ───────────────────────── evidence ledger ───────────────────────── */
+.ledger{margin-top:44px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:200px 1fr 190px;gap:clamp(14px,2.4vw,34px);
+  padding:26px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.figure{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,3.4vw,2.65rem);letter-spacing:-.035em;line-height:1}
+.figure small{display:block;font-family:var(--mono);font-size:.66rem;font-weight:400;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--slate);margin-top:9px}
+.claim{font-size:1.01rem}
+.claim strong{font-weight:500}
+.src{font-family:var(--mono);font-size:.68rem;line-height:1.55;color:var(--slate)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:2px;padding:2px 7px;margin-bottom:7px;
+  letter-spacing:.1em;text-transform:uppercase;font-size:.6rem;background:var(--paper-2)}
+.tag.v{border-color:#D9C79A;background:#F3EBD6;color:#7A5C11}
+.ledger-note{font-family:var(--mono);font-size:.72rem;color:var(--slate);margin-top:20px;line-height:1.7;max-width:78ch}
+
+/* ───────────────────────── demo ───────────────────────── */
+.demo-frame{margin-top:40px;position:relative;aspect-ratio:16/9;background:#0A120F;
+  border:1px solid #2A3A33;overflow:hidden}
+.demo-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.demo-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;text-align:center;padding:24px}
+.ph-play{width:58px;height:58px;border:2px solid var(--brass);border-radius:50%;position:relative}
+.ph-play::after{content:"";position:absolute;top:50%;left:53%;transform:translate(-50%,-50%);
+  width:0;height:0;border-left:16px solid var(--brass);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.ph-text{font-family:var(--mono);font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;color:#8FA79B;max-width:34ch;line-height:1.8}
+.demo-meta{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,44px);margin-top:26px}
+.demo-meta b{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--brass);display:block;margin-bottom:8px}
+.demo-meta span{font-size:.96rem;color:#A6B3AB;display:block;max-width:44ch}
+@media(max-width:760px){.demo-meta{grid-template-columns:1fr}}
+
+/* ───────────────────────── offer stack ───────────────────────── */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,24px);margin-top:46px}
+.tier{background:#FBFAF6;border:1px solid var(--line);border-top:3px solid var(--yew);
+  padding:clamp(22px,2.4vw,32px);display:flex;flex-direction:column}
+.tier.mid{border-top-color:var(--brass);box-shadow:0 1px 0 var(--line),0 18px 44px -32px rgba(16,26,22,.5)}
+.tier-k{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--slate)}
+.tier h3{margin:11px 0 12px;font-size:1.32rem;font-weight:800;letter-spacing:-.02em}
+.tier .fit{font-family:var(--mono);font-size:.72rem;line-height:1.65;color:var(--yew);
+  border-left:2px solid var(--brass);padding-left:11px;margin-bottom:20px}
+.tier ul{list-style:none;font-size:.96rem;flex:1}
+.tier li{padding-left:20px;position:relative;margin-bottom:11px;line-height:1.5}
+.tier li::before{content:"";position:absolute;left:0;top:.58em;width:8px;height:8px;background:var(--yew);
+  clip-path:polygon(0 0,100% 50%,0 100%,26% 50%)}
+.tier .out{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:.93rem;color:var(--slate)}
+.tier .out b{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink);display:block;margin-bottom:7px}
+
+/* ───────────────────────── trust ───────────────────────── */
+.trust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(18px,2.6vw,34px);margin-top:44px}
+.tcard{border:1px solid var(--line);background:#FBFAF6;padding:clamp(20px,2.4vw,28px)}
+.tcard h3{margin-bottom:10px}
+.tcard p{font-size:.97rem;color:var(--slate)}
+.gate{margin-top:38px;border:1px solid var(--yew);background:#EDF1EC;padding:clamp(22px,3vw,34px)}
+.gate h3{font-size:1.5rem;font-weight:800;letter-spacing:-.022em;margin-bottom:12px}
+.gate p{font-size:1.02rem}
+.chain{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em}
+.chain span{background:#FBFAF6;border:1px solid var(--line);padding:7px 12px;border-radius:2px;white-space:nowrap}
+.chain span.human{border-color:var(--brass);background:#F3EBD6;color:#6B5210}
+
+/* ───────────────────────── faq ───────────────────────── */
+.faq{margin-top:40px;border-top:1px solid var(--line);max-width:88ch}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;position:relative;
+  font-family:var(--display);font-weight:600;font-size:1.09rem;letter-spacing:-.014em;line-height:1.35}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:31px;width:11px;height:11px;
+  border-right:2px solid var(--brass);border-bottom:2px solid var(--brass);
+  transform:rotate(45deg);transition:transform .22s ease}
+details[open] summary::after{transform:rotate(-135deg)}
+details .a{padding:0 0 24px;color:var(--slate);font-size:1rem}
+
+/* ───────────────────────── final ───────────────────────── */
+.final{text-align:center}
+.final h2{max-width:19ch;margin:0 auto}
+.final p{margin:22px auto 0;color:#B9C4BC;text-align:center}
+.final .btn{margin-top:34px}
+.final .fine{font-family:var(--mono);font-size:.7rem;color:#8FA79B;margin-top:20px;letter-spacing:.05em}
+
+footer{border-top:1px solid var(--line);padding-block:38px;font-family:var(--mono);font-size:.7rem;
+  color:var(--slate);line-height:1.8}
+.foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+
+/* ───────────────────────── modal ───────────────────────── */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(16,26,22,.62);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--paper);border:1px solid var(--ink);max-width:520px;width:100%;
+  padding:clamp(26px,4vw,40px);position:relative;max-height:92vh;overflow:auto;
+  animation:rise .26s cubic-bezier(.16,.9,.3,1) both}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.overlay.open,.modal{animation:none}}
+.modal h3{font-size:1.75rem;font-weight:800;letter-spacing:-.028em;margin-bottom:14px}
+.modal p{font-size:1rem;color:var(--slate)}
+.modal ul{list-style:none;margin:20px 0 26px;font-size:.96rem}
+.modal li{padding-left:20px;position:relative;margin-bottom:10px}
+.modal li::before{content:"";position:absolute;left:0;top:.58em;width:8px;height:8px;background:var(--brass);
+  clip-path:polygon(0 0,100% 50%,0 100%,26% 50%)}
+.modal .btn{width:100%;justify-content:center}
+.modal .fine{font-family:var(--mono);font-size:.68rem;color:var(--slate);margin-top:16px;text-align:center;line-height:1.6}
+.x{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;
+  font-family:var(--mono);font-size:1.1rem;color:var(--slate);padding:6px 10px;line-height:1}
+.x:hover{color:var(--ink)}
+
+/* ───────────────────────── responsive ───────────────────────── */
+@media(max-width:900px){
+  .split{grid-template-columns:1fr}
+  .tiers{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:12px;padding:22px 0}
+  .figure{font-size:2.1rem}
+  .nav-links{display:none}
+  .trust-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .lane{height:auto;flex-wrap:wrap;gap:8px}
+  .lane-label{width:100%}
+  .track{order:3;width:100%;flex-basis:100%}
+  .lane-time{width:auto;text-align:left}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <svg width="17" height="20" viewBox="0 0 17 20" fill="none" aria-hidden="true">
+        <path d="M2 19V6.5L8.5 1L15 6.5V19" stroke="#1F4D3D" stroke-width="1.6"/>
+        <path d="M8.5 19V4" stroke="#B08423" stroke-width="1.6"/>
+        <path d="M5.6 7.2 8.5 4l2.9 3.2" stroke="#B08423" stroke-width="1.6"/>
+      </svg>
+      QuiverHire
+    </div>
+    <div class="nav-links">
+      <a href="#evidence">Evidence</a>
+      <a href="#demo">Demo</a>
+      <a href="#systems">Systems</a>
+      <a href="#trust">Compliance</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <button class="btn btn-sm js-open"><span class="nock"></span>Book a strategy session</button>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero wrap">
+  <div class="eyebrow">AI operating systems for US staffing agencies</div>
+  <h1>The req is won or lost in the <em>first five minutes.</em></h1>
+  <p class="hero-lead">Your recruiters get to a new applicant in hours. The agency that got there in ninety seconds already booked the interview. QuiverHire builds the infrastructure that closes that gap permanently — and keeps a named human on every hiring decision.</p>
+  <div class="hero-cta">
+    <button class="btn js-open"><span class="nock"></span>Book an AI strategy session</button>
+    <button class="btn btn-ghost js-play">Watch a live screening call</button>
+    <span class="hero-note">45 minutes · Built for agency owners and COOs</span>
+  </div>
+
+  <!-- SIGNATURE: flight strip -->
+  <div class="strip" id="strip">
+    <div class="strip-head">
+      <span>Time from application to first live contact</span>
+      <span>Same applicant · same Tuesday · 6:40pm</span>
+    </div>
+    <div class="lane">
+      <span class="lane-label">Your desk today</span>
+      <span class="track"><span class="arrow slow"><span class="shaft"></span><span class="head"></span></span></span>
+      <span class="lane-time slow">Next morning</span>
+    </div>
+    <div class="lane">
+      <span class="lane-label">With QuiverHire</span>
+      <span class="track"><span class="arrow fast"><span class="shaft"></span><span class="head"></span></span></span>
+      <span class="lane-time fast">Under 5 min</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ PROBLEM / AGITATE ══════════ -->
+<section class="dark" id="problem">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">The cost of a slow desk</div>
+      <h2>You cannot hire your way out of a flat market.</h2>
+      <p style="margin-top:22px">The US staffing market sits at roughly $180 billion and is growing about one percent, after three straight years of decline. Adding recruiters to a market that isn't growing adds cost, not profit. The only remaining lever is output per recruiter — and every hour your desk loses to manual screening, chasing confirmations and copying notes into the ATS is margin walking out of the building.</p>
+      <p style="margin-top:18px">Meanwhile the patchwork gets worse. A scheduling tool here, an AI resume ranker switched on inside the ATS there, a chatbot someone trialled last year. None of them talk to each other, none of them keep a record, and at least one of them is quietly making screening decisions you cannot explain to a client, a candidate, or a regulator.</p>
+      <div class="pull">Every day this stays unfixed, a faster agency is submitting first on your req.</div>
+    </div>
+    <div>
+      <ul class="cost-list">
+        <li><span class="cost-n">01</span><span><strong>The overnight applicant</strong><span class="d">Applications land at 7pm, 11pm, Saturday. They sit until Monday. By then the strongest candidates have three other conversations running.</span></span></li>
+        <li><span class="cost-n">02</span><span><strong>The silence problem</strong><span class="d">Independent analysis puts non-response to staffing agency applicants at around two-thirds. Every ignored applicant is a candidate who will not answer you next quarter.</span></span></li>
+        <li><span class="cost-n">03</span><span><strong>The empty interview slot</strong><span class="d">A no-show burns recruiter time, a client slot and a day on the req — and it is almost entirely a reminder problem, not a candidate problem.</span></span></li>
+        <li><span class="cost-n">04</span><span><strong>The database you already paid for</strong><span class="d">Thousands of screened, placed, available candidates sitting untouched in the ATS while your team sources the same roles from scratch.</span></span></li>
+        <li><span class="cost-n">05</span><span><strong>The compliance blind spot</strong><span class="d">NYC Local Law 144 names employment agencies directly, and the penalties accrue per violation, per day. Most agencies do not know which of their tools are in scope.</span></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ EVIDENCE LEDGER ══════════ -->
+<section id="evidence">
+  <div class="wrap">
+    <div class="eyebrow">The evidence ledger</div>
+    <h2>Every number we quote, with its source attached.</h2>
+    <p style="margin-top:20px">Most AI vendors show you a wall of statistics with nothing behind them. We label ours — analyst research, independent analysis, or vendor-reported — so you can weigh each one properly before you spend a rupee or a dollar on a build.</p>
+
+    <div class="ledger">
+      <div class="row">
+        <div class="figure">67%<small>No reply at all</small></div>
+        <div class="claim"><strong>Roughly two-thirds of applicants to staffing agencies never receive an acknowledgement</strong> — materially worse than direct employers. Around 42% of candidates withdraw because scheduling drags; 47% cite poor communication.</div>
+        <div class="src"><span class="tag">Independent analysis</span>Jobright 2025 ghosted-jobs analysis; Greenhouse and Criteria Corp candidate experience surveys.</div>
+      </div>
+      <div class="row">
+        <div class="figure">30–50%<small>Time-to-fill reduction</small></div>
+        <div class="claim"><strong>Agencies automating sourcing, screening and scheduling together report time-to-fill falling by a third to a half.</strong> Interview coordination in particular compresses from days to under two hours.</div>
+        <div class="src"><span class="tag">Analyst</span><span class="tag v">Vendor-reported</span>Staffing Industry Analysts reporting; mixed analyst and vendor-published sources.</div>
+      </div>
+      <div class="row">
+        <div class="figure">35% → 21%<small>Interview no-shows</small></div>
+        <div class="claim"><strong>A national light-industrial firm reported no-shows dropping by around 40% after deploying automated reminder calling</strong> across 30+ branches. This is the fastest result to prove, because the before-and-after number is unambiguous.</div>
+        <div class="src"><span class="tag v">Vendor-reported</span>JobTalk AI published case study. Treat as directional, not guaranteed.</div>
+      </div>
+      <div class="row">
+        <div class="figure">$4,700<small>Average cost per hire</small></div>
+        <div class="claim"><strong>Every candidate you redeploy from your own database avoids most of that spend.</strong> Redeployed placements carry no new sourcing or advertising cost, so gross margin on them is materially higher.</div>
+        <div class="src"><span class="tag">Analyst</span>SHRM benchmark; Staffing Industry Analysts guidance on redeployment and re-engagement.</div>
+      </div>
+      <div class="row">
+        <div class="figure">62% / 37%<small>Buying software</small></div>
+        <div class="claim"><strong>Fast-growing agencies are roughly twice as likely to be investing in new systems as slow-growing ones.</strong> Infrastructure is not what you buy after you grow. It is what the growing ones are buying now.</div>
+        <div class="src"><span class="tag">Industry research</span>StaffingHub agency growth research.</div>
+      </div>
+      <div class="row">
+        <div class="figure">$1,500<small>Per violation, per day</small></div>
+        <div class="claim"><strong>NYC Local Law 144 penalties run from $500 to $1,500, and each day a violation continues counts separately.</strong> A December 2025 State Comptroller audit found enforcement had been weak — and the enforcing agency has committed to tightening it.</div>
+        <div class="src"><span class="tag">Regulatory</span>NYC Local Law 144 and DCWP guidance; NY State Comptroller audit, Dec 2025; DLA Piper client alert, Jan 2026.</div>
+      </div>
+    </div>
+
+    <p class="ledger-note">
+      <!-- ✎ EDIT: replace this block with your own client results as soon as you have a completed pilot.
+           Keep the same three-column format: figure, plain-language claim, labelled source. -->
+      Figures above are published industry research, not QuiverHire client results. Our own pilot numbers will be published here under the same labelling standard, with the client named where they permit it. We will not present a vendor's marketing figure to you as if it were ours.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════ DEMO ══════════ -->
+<section class="dark" id="demo">
+  <div class="wrap">
+    <div class="eyebrow">Watch it run</div>
+    <h2>An evening application, screened end to end, before anyone opened the office.</h2>
+    <p style="margin-top:20px">No slides. A real screening call, uncut. Work authorisation, rate, notice period and availability captured in order — then three questions generated from the candidate's own resume. At the end, a written summary, and a system that stops and waits for a named human to decide.</p>
+
+    <div class="demo-frame">
+      <!-- ✎ EDIT: to swap in a re-recorded take, replace the ID in the src below
+           with the ID from the new Loom share URL. -->
+      <iframe id="demoVideo"
+              src="https://www.loom.com/embed/b0ef1b523e3b450ab00cb715ee3d56db?hideEmbedTopBar=true&hide_owner=true&hide_share=true&hide_title=true"
+              title="QuiverHire system demo"
+              frameborder="0" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <div class="demo-meta">
+      <div>
+        <b>What you are watching</b>
+        <span>Recorded on a live build using synthetic candidate data. Timestamps are real — nothing is sped up.</span>
+      </div>
+      <div>
+        <b>Want to click through it yourself?</b>
+        <span>The operations dashboard from Level 03 is available as a walkthrough prototype during your strategy session.</span>
+        <!-- ✎ EDIT: if you host a public Lovable/Bolt prototype, swap the button below for a direct link to it. -->
+        <button class="btn btn-sm js-open" style="margin-top:14px;background:var(--brass);border-color:var(--brass);color:#1A1408"><span class="nock" style="background:#1A1408"></span>See the prototype live</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ OFFER STACK ══════════ -->
+<section id="systems" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="eyebrow">The system stack</div>
+    <h2>Three levels of infrastructure. One architecture underneath.</h2>
+    <p style="margin-top:20px">Each level is a complete, working system — not a tool you have to staff. You start where your desk hurts, and every level is built on the same foundation, so the next one is an extension rather than a rebuild.</p>
+
+    <div class="tiers">
+      <div class="tier">
+        <div class="tier-k">Level 01</div>
+        <h3>Speed-to-Submit System</h3>
+        <div class="fit">Boutique or owner-led agency<br>3–10 recruiters · one high-volume desk</div>
+        <ul>
+          <li>AI voice pre-screen agent for your highest-volume role type, scoring against the actual requirement</li>
+          <li>ATS-ready candidate summary written the moment the call ends</li>
+          <li>Automated interview scheduling with the full reminder ladder</li>
+          <li>Candidate status-update engine — the anti-silence system</li>
+        </ul>
+        <div class="out"><b>What changes</b>First contact drops from hours to minutes, nights and weekends included. Screening capacity on that desk rises several-fold without a new hire.</div>
+      </div>
+
+      <div class="tier mid">
+        <div class="tier-k">Level 02 · Most common starting point</div>
+        <h3>Full Desk Automation</h3>
+        <div class="fit">Growing agency hitting the capacity ceiling<br>10–40 people · two or three desks</div>
+        <ul>
+          <li>Everything in Level 01, across multiple desks</li>
+          <li>Database redeployment engine — segmented reactivation across your dormant ATS</li>
+          <li>Business development engine triggered by live client hiring signals</li>
+          <li>Automated weekly client update digest</li>
+          <li>Native integration with Bullhorn, JobAdder, Loxo or your existing ATS</li>
+        </ul>
+        <div class="out"><b>What changes</b>Placements per recruiter rise without added headcount, and a share of your fills start coming from candidates you already paid to acquire.</div>
+      </div>
+
+      <div class="tier">
+        <div class="tier-k">Level 03</div>
+        <h3>Agency Operating System</h3>
+        <div class="fit">Multi-branch, actively scaling<br>40–100 people · already buying software</div>
+        <ul>
+          <li>Everything in Levels 01 and 02, rolled out branch by branch</li>
+          <li>Live operations dashboard: pipeline, agent performance, desk metrics, cost per placement</li>
+          <li>Full compliance layer — audit logging, candidate notice workflow, enforced human-decision gate</li>
+          <li>Documentation pack aligned to NYC Local Law 144 and the Illinois video interview rules</li>
+          <li>Recruiter onboarding, training and quarterly strategy sessions with leadership</li>
+        </ul>
+        <div class="out"><b>What changes</b>Revenue growth decouples from headcount growth, screening standards hold across every branch, and you can demonstrate a compliance position most competitors cannot.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SECURITY & TRUST ══════════ -->
+<section id="trust">
+  <div class="wrap">
+    <div class="eyebrow">Security, compliance and integration</div>
+    <h2>The three questions that stop most AI projects. Answered before you sign.</h2>
+
+    <div class="gate">
+      <h3>The AI never makes the decision.</h3>
+      <p>Our systems collect, score and summarise. They do not reject, and they do not advance. Every disposition is written by a named human, and the system will not proceed without one. That single design rule keeps most builds outside the strictest regulatory definitions, and it is defensible either way.</p>
+      <div class="chain">
+        <span>Application received</span>
+        <span>AI screen &amp; score</span>
+        <span>Summary written</span>
+        <span class="human">Human decision — named, logged</span>
+        <span>Action executes</span>
+      </div>
+    </div>
+
+    <div class="trust-grid">
+      <div class="tcard">
+        <h3>Candidate data stays in your systems</h3>
+        <p>We build inside your stack, on your accounts, with your data residency. Access is scoped to what each workflow needs and nothing more. Credentials are held in your vault, not ours, and we hand over full ownership at the end of the build. Demonstration environments use synthetic candidate data only.</p>
+      </div>
+      <div class="tcard">
+        <h3>An audit trail written before the action, not after</h3>
+        <p>Every automated step is logged the moment it happens — what ran, on which candidate, on whose authority, with what result. The record is written before the action executes, so it cannot be quietly reconstructed later. When a client or a regulator asks what happened, you have the answer in one place.</p>
+      </div>
+      <div class="tcard">
+        <h3>Integration with the ATS you already run</h3>
+        <p>Bullhorn, JobAdder, Loxo and comparable systems, connected through supported integrations rather than fragile workarounds. Your recruiters keep working in the tool they know. Nothing is ripped out, no data migration project, and no six-month change programme before the first result lands.</p>
+      </div>
+      <div class="tcard">
+        <h3>Scoped so the return is measurable</h3>
+        <p>Before the build starts we agree the baseline — your current time to first contact, your no-show rate, your submit-to-interview ratio — and the specific target each system is accountable for. Progress is reviewed against those numbers, not against activity. If a system is not moving its number, we rebuild it.</p>
+      </div>
+    </div>
+
+    <!-- ✎ EDIT: Have a US employment lawyer review any compliance claim before you publish this page commercially. -->
+    <p class="ledger-note">QuiverHire builds systems and documentation. We are not a law firm and nothing here is legal advice. We recommend every client have their compliance documentation reviewed by their own US employment counsel, and we build the pack so that review is quick.</p>
+  </div>
+</section>
+
+<!-- ══════════ FAQ ══════════ -->
+<section id="faq" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="eyebrow">Before you book</div>
+    <h2>The questions agency owners actually ask.</h2>
+
+    <div class="faq">
+      <details open>
+        <summary>How long before we see anything working?</summary>
+        <div class="a">The first system — voice pre-screen, scheduling and reminders on one role type — goes live in about four weeks. Larger builds run six to twelve weeks, but they go live in stages, so you are seeing results on the first desk while the second is still being built. You are never waiting until the end for the first outcome.</div>
+      </details>
+      <details>
+        <summary>Will my recruiters need training, and will they resist it?</summary>
+        <div class="a">They keep working in the ATS they already use. The systems run underneath and hand them better-qualified candidates with the screening already written up. Training is measured in hours, not days. Resistance usually disappears at the point a recruiter realises the work being removed is the admin they hated, not the client conversations they are good at.</div>
+      </details>
+      <details>
+        <summary>What happens to our existing tools and data?</summary>
+        <div class="a">Nothing gets ripped out. We integrate with your ATS and keep your data where it already lives. If you have overlapping tools doing the same job badly, we will tell you which ones are now redundant — but that is your call to make, and cancelling them is a saving, not a prerequisite.</div>
+      </details>
+      <details>
+        <summary>How do we know it will pay for itself?</summary>
+        <div class="a">We agree the baseline numbers before the build and the specific target each system owns. On a redeployment engine, for example, the arithmetic is unusually clean: SHRM puts average cost per hire near $4,700, and a redeployed candidate avoids most of that. We would rather scope a smaller first system you can verify than a large one you have to take on faith.</div>
+      </details>
+      <details>
+        <summary>Is candidate data safe, and who can see it?</summary>
+        <div class="a">The build sits on your accounts and your infrastructure. Access is scoped per workflow, credentials stay in your vault, and demonstrations run on synthetic data. Every automated action is logged before it executes. We hand over full ownership and documentation at the end of the engagement.</div>
+      </details>
+      <details>
+        <summary>Does this put us inside NYC Local Law 144?</summary>
+        <div class="a">Local Law 144 names employment agencies directly and follows the candidate's location, not yours — so a New York City candidate brings it into scope wherever your office is. We build so the AI never issues a disposition, which keeps most systems outside the strictest definitions, and Level 03 includes audit logging, candidate notice workflows and a documentation pack. We are not lawyers, and we will always tell you to have your own counsel review it.</div>
+      </details>
+      <details>
+        <summary>Is this a chatbot?</summary>
+        <div class="a">No. A chatbot is a single tool bolted onto a website. We build connected operational systems — screening, scheduling, reminders, database reactivation, client reporting and the audit layer — designed as one architecture so that a change in one place is reflected everywhere. That is the difference between something a freelancer sets up and something your operation can actually run on.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FINAL CTA ══════════ -->
+<section class="dark final">
+  <div class="wrap">
+    <div class="eyebrow" style="justify-content:center">Next step</div>
+    <h2>Find out what your slow desk is costing you.</h2>
+    <p>Bring your time to first contact, your no-show rate and your ATS size. In 45 minutes we will map where your margin is leaking, which system fixes it first, and what it would take to build. You leave with the map whether or not you work with us.</p>
+    <button class="btn js-open" style="background:var(--brass);border-color:var(--brass);color:#1A1408"><span class="nock" style="background:#1A1408"></span>Book an AI strategy session</button>
+    <div class="fine">No pitch deck. No pressure. Agency owners and operations leads only.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>QuiverHire — AI operating systems for staffing agencies<br>Serving US staffing and recruiting firms<br><a href="mailto:hello@getquiverhire.com" style="color:var(--yew)">hello@getquiverhire.com</a></div>
+    <div style="text-align:right">Not a law firm. Nothing on this page is legal advice.<br>Statistics are sourced and labelled in the evidence ledger.</div>
+  </div>
+</footer>
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="modal">
+    <button class="x js-close" aria-label="Close">✕</button>
+    <div class="eyebrow">45 minutes · Video call</div>
+    <h3 id="mtitle">Book your AI strategy session</h3>
+    <p>A working session, not a demo. Come with your current numbers and we will map the build.</p>
+    <ul>
+      <li>Where your desk is losing hours and margin right now</li>
+      <li>Which system to build first, and the number it has to move</li>
+      <li>A realistic timeline, and an honest read on whether you need this yet</li>
+    </ul>
+    <a class="btn" href="https://cal.com/bindhu-priya-te1ld9/quiverhire" target="_blank" rel="noopener"><span class="nock"></span>Open the calendar</a>
+    <div class="fine">Opens cal.com in a new tab. Best fit: US staffing agencies with five or more recruiters.<br>Prefer email? <a href="mailto:hello@getquiverhire.com" style="color:var(--yew)">hello@getquiverhire.com</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ov=document.getElementById('overlay'), last=null;
+  function open(e){last=e.currentTarget;ov.classList.add('open');document.body.style.overflow='hidden';
+    var f=ov.querySelector('.btn');if(f)f.focus();}
+  function close(){ov.classList.remove('open');document.body.style.overflow='';if(last)last.focus();}
+  document.querySelectorAll('.js-open').forEach(function(b){b.addEventListener('click',open)});
+  document.querySelectorAll('.js-close').forEach(function(b){b.addEventListener('click',close)});
+  ov.addEventListener('click',function(e){if(e.target===ov)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))close()});
+
+  var vid=document.getElementById('demoVideo'), demoSec=document.getElementById('demo');
+  document.querySelectorAll('.js-play').forEach(function(b){
+    b.addEventListener('click',function(){
+      demoSec.scrollIntoView({behavior:'smooth',block:'center'});
+      setTimeout(function(){
+        if(vid && vid.src.indexOf('autoplay')===-1){
+          vid.src = vid.src + '&autoplay=1';
+        }
+      },600);
+    });
+  });
+
+  var strip=document.getElementById('strip');
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en,o){en.forEach(function(x){
+      if(x.isIntersecting){x.target.classList.add('animate');o.unobserve(x.target)}})},{threshold:.45}
+    ).observe(strip);
+  }else{strip.classList.add('animate')}
+})();
+</script>
+</body>
+</html>
