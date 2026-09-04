@@ -55,8 +55,8 @@ a{color:inherit}
   backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);
 }
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:15px}
-.brand{font-family:var(--display);font-weight:800;font-size:1.16rem;letter-spacing:-.03em;display:flex;align-items:center;gap:9px}
-.brand svg{display:block}
+.brand{font-family:var(--display);font-weight:800;font-size:1.16rem;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.brand svg{display:block;flex:none;margin-block:-6px}
 .nav-links{display:flex;gap:26px;font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
 .nav-links a{text-decoration:none}
 .nav-links a:hover{color:var(--yew)}
@@ -254,10 +254,28 @@ footer{border-top:1px solid var(--line);padding-block:38px;font-family:var(--mon
 <nav class="nav">
   <div class="wrap nav-in">
     <div class="brand">
-      <svg width="17" height="20" viewBox="0 0 17 20" fill="none" aria-hidden="true">
-        <path d="M2 19V6.5L8.5 1L15 6.5V19" stroke="#1F4D3D" stroke-width="1.6"/>
-        <path d="M8.5 19V4" stroke="#B08423" stroke-width="1.6"/>
-        <path d="M5.6 7.2 8.5 4l2.9 3.2" stroke="#B08423" stroke-width="1.6"/>
+      <svg width="12" height="32" viewBox="280 45 120 375" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="qbody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2A5C49"/>
+            <stop offset="100%" stop-color="#123126"/>
+          </linearGradient>
+        </defs>
+        <path d="M 288 200 L 392 200 L 372 400 Q 340 420 308 400 Z" fill="url(#qbody)" stroke="#B08423" stroke-width="4"/>
+        <ellipse cx="340" cy="200" rx="52" ry="14" fill="#101A16" stroke="#B08423" stroke-width="4"/>
+        <path d="M 292 260 L 388 232" stroke="#B08423" stroke-width="9" fill="none" opacity="0.7"/>
+        <g stroke-linecap="round">
+          <g transform="rotate(-16 340 200)">
+            <line x1="340" y1="200" x2="340" y2="70" stroke="#1F4D3D" stroke-width="9"/>
+            <path d="M 340 70 L 328 92 L 340 84 L 352 92 Z" fill="#B08423"/>
+          </g>
+          <line x1="340" y1="200" x2="340" y2="55" stroke="#1F4D3D" stroke-width="9"/>
+          <path d="M 340 55 L 328 78 L 340 70 L 352 78 Z" fill="#B08423"/>
+          <g transform="rotate(16 340 200)">
+            <line x1="340" y1="200" x2="340" y2="70" stroke="#1F4D3D" stroke-width="9"/>
+            <path d="M 340 70 L 328 92 L 340 84 L 352 92 Z" fill="#B08423"/>
+          </g>
+        </g>
       </svg>
       QuiverHire
     </div>
